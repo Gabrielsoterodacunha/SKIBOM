@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skibom Sorvetes - Sistema</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      height: 100vh;
+      background-color: #000; /* Fundo preto */
+      color: #f0f0f0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background-color: #B22222; /* Vermelho escuro */
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      border-right: 3px solid #000;
+      transition: transform 0.3s ease;
+    }
+    .sidebar .logo-container {
+      width: 150px;
+      height: 150px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .sidebar img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .sidebar a {
+      text-decoration: none;
+      color: white;
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 8px;
+      display: block;
+      width: 100%;
+      text-align: center;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+    .sidebar a:hover {
+      background-color: #000;
+      color: #FFD60A;
+    }
+
+    /* Conteúdo */
+    .main {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background-color: #000;
+    }
+    .main h1 {
+      color: #B22222;
+    }
+    .card {
+      background: #1e1e1e;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 15px 0;
+      border: 1px solid #B22222;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    /* Botões */
+    form button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #B22222;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+      width: 100%;
+    }
+    form button:hover {
+      background: #000;
+      color: #FFD60A;
+    }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #1e1e1e;
+      margin-top: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th {
+      background: #B22222;
+      color: white;
+    }
+    td, th {
+      border: 1px solid #444;
+      padding: 10px;
+      text-align: left;
+    }
+    tr:nth-child(even) { background: #181818; }
+    tr:hover { background: #2b2b2b; }
+
+    /* Botão de Menu (Mobile) */
+    .menu-btn {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: #B22222;
+      color: white;
+      border: none;
+      font-size: 20px;
+      padding: 10px 15px;
+      cursor: pointer;
+      border-radius: 6px;
+      z-index: 2000;
+      display: none;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0;
+        height: 100%;
+        transform: translateX(-100%);
+        z-index: 1500;
+      }
+      .sidebar.active { transform: translateX(0); }
+      .menu-btn { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Botão Mobile -->
+  <button class="menu-btn" onclick="toggleMenu()">☰ Menu</button>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="logo-container">
+      <img src="logo.png" alt="Logo Skibom">
+    </div>
+    <a onclick="mostrarTela('clientes')">Clientes</a>
+    <a onclick="mostrarTela('produtos')">Produtos</a>
+    <a onclick="mostrarTela('pedidos')">Pedidos</a>
+    <a onclick="mostrarTela('entregas')">Entregas</a>
+    <a onclick="mostrarTela('relatorios')">Relatórios</a>
+    <a onclick="mostrarTela('historico')">Histórico</a>
+    <a href="dashboard.html" target="_blank">📊 Dashboard</a>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="main">
+    <!-- Clientes -->
+    <div id="clientes" class="tela" style="display:none;">
+      <h1>Cadastro de Clientes</h1>
+      <div class="card">
+        <form id="formCliente">
+          <label>Nome:</label>
+          <input type="text" id="clienteNome" required>
+          <label>Telefone:</label>
+          <input type="text" id="clienteTelefone" required>
+          <label>Endereço:</label>
+          <input type="text" id="clienteEndereco" required>
+          <label>Bairro:</label>
+          <input type="text" id="clienteBairro" required>
+          <button type="submit">Cadastrar Cliente</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Lista de Clientes</h3>
+        <table>
+          <thead><tr><th>Nome</th><th>Telefone</th><th>Bairro</th></tr></thead>
+          <tbody id="listaClientes"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Produtos -->
+    <div id="produtos" class="tela" style="display:none;">
+      <h1>Cadastro de Produtos</h1>
+      <div class="card">
+        <form id="formProduto">
+          <label>Nome:</label>
+          <input type="text" id="produtoNome" required>
+          <label>Categoria:</label>
+          <select id="produtoCategoria">
+            <option>Potes 2L</option>
+            <option>Baldes 10L</option>
+            <option>Açaí</option>
+            <option>Cupuaçu</option>
+            <option>Picolés de Água</option>
+            <option>Picolés ao Leite</option>
+          </select>
+          <label>Preço:</label>
+          <input type="number" id="produtoPreco" required>
+          <label>Estoque:</label>
+          <input type="number" id="produtoEstoque" required>
+          <button type="submit">Cadastrar Produto</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Lista de Produtos</h3>
+        <table>
+          <thead><tr><th>Nome</th><th>Categoria</th><th>Preço</th><th>Estoque</th></tr></thead>
+          <tbody id="listaProdutos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pedidos -->
+    <div id="pedidos" class="tela" style="display:none;">
+      <h1>Cadastro de Pedidos</h1>
+      <div class="card">
+        <form id="formPedido">
+          <label>Cliente:</label>
+          <input type="text" id="pedidoCliente" required>
+          <label>Produto:</label>
+          <input type="text" id="pedidoProduto" required>
+          <label>Quantidade:</label>
+          <input type="number" id="pedidoQtd" required>
+          <label>Forma de Pagamento:</label>
+          <select id="pedidoPagamento">
+            <option>Dinheiro</option>
+            <option>Cartão</option>
+            <option>PIX</option>
+            <option>Parcelado</option>
+          </select>
+          <button type="submit">Cadastrar Pedido</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Lista de Pedidos</h3>
+        <table>
+          <thead><tr><th>Cliente</th><th>Produto</th><th>Qtd</th><th>Pagamento</th></tr></thead>
+          <tbody id="listaPedidos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Entregas -->
+    <div id="entregas" class="tela" style="display:none;">
+      <h1>Controle de Entregas</h1>
+      <div class="card">
+        <form id="formEntrega">
+          <label>Pedido:</label>
+          <input type="text" id="entregaPedido" required>
+          <label>Status:</label>
+          <select id="entregaStatus">
+            <option>Aguardando</option>
+            <option>Em Rota</option>
+            <option>Entregue</option>
+          </select>
+          <button type="submit">Registrar Entrega</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Lista de Entregas</h3>
+        <table>
+          <thead><tr><th>Pedido</th><th>Status</th></tr></thead>
+          <tbody id="listaEntregas"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Relatórios -->
+    <div id="relatorios" class="tela" style="display:none;">
+      <h1>Relatórios</h1>
+      <div class="card">
+        <h3>Resumo Geral</h3>
+        <p>Total de Clientes: <span id="relClientes">0</span></p>
+        <p>Total de Produtos: <span id="relProdutos">0</span></p>
+        <p>Total de Pedidos: <span id="relPedidos">0</span></p>
+        <p>Total de Entregas: <span id="relEntregas">0</span></p>
+      </div>
+    </div>
+
+    <!-- Histórico -->
+    <div id="historico" class="tela" style="display:none;">
+      <h1>Histórico de Pedidos</h1>
+      <table>
+        <thead><tr><th>Cliente</th><th>Produto</th><th>Qtd</th><th>Pagamento</th><th>Data/Hora</th></tr></thead>
+        <tbody id="listaHistorico"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let clientes = [], produtos = [], pedidos = [], entregas = [], historicoPedidos = [];
+
+    function toggleMenu() {
+      document.getElementById("sidebar").classList.toggle("active");
+    }
+    function mostrarTela(tela) {
+      document.querySelectorAll('.tela').forEach(div => div.style.display = 'none');
+      document.getElementById(tela).style.display = 'block';
+      if(window.innerWidth <= 768){ toggleMenu(); }
+    }
+
+    // Clientes
+    formCliente.addEventListener("submit", e => {
+      e.preventDefault();
+      clientes.push({nome: clienteNome.value, tel: clienteTelefone.value, endereco: clienteEndereco.value, bairro: clienteBairro.value});
+      listaClientes.innerHTML = clientes.map(c => `<tr><td>${c.nome}</td><td>${c.tel}</td><td>${c.bairro}</td></tr>`).join("");
+      relClientes.innerText = clientes.length;
+    });
+
+    // Produtos
+    formProduto.addEventListener("submit", e => {
+      e.preventDefault();
+      produtos.push({nome: produtoNome.value, categoria: produtoCategoria.value, preco: parseFloat(produtoPreco.value), estoque: parseInt(produtoEstoque.value)});
+      listaProdutos.innerHTML = produtos.map(p => `<tr><td>${p.nome}</td><td>${p.categoria}</td><td>R$ ${p.preco.toFixed(2)}</td><td>${p.estoque}</td></tr>`).join("");
+      relProdutos.innerText = produtos.length;
+    });
+
+    // Pedidos
+    formPedido.addEventListener("submit", e => {
+      e.preventDefault();
+      pedidos.push({cliente: pedidoCliente.value, produto: pedidoProduto.value, qtd: parseInt(pedidoQtd.value), pagamento: pedidoPagamento.value});
+      listaPedidos.innerHTML = pedidos.map(p => `<tr><td>${p.cliente}</td><td>${p.produto}</td><td>${p.qtd}</td><td>${p.pagamento}</td></tr>`).join("");
+      relPedidos.innerText = pedidos.length;
+      historicoPedidos.push({cliente: pedidoCliente.value, produto: pedidoProduto.value, qtd: parseInt(pedidoQtd.value), pagamento: pedidoPagamento.value, dataHora: new Date().toLocaleString()});
+      listaHistorico.innerHTML = historicoPedidos.map(h => `<tr><td>${h.cliente}</td><td>${h.produto}</td><td>${h.qtd}</td><td>${h.pagamento}</td><td>${h.dataHora}</td></tr>`).join("");
+    });
+
+    // Entregas
+    formEntrega.addEventListener("submit", e => {
+      e.preventDefault();
+      entregas.push({pedido: entregaPedido.value, status: entregaStatus.value});
+      listaEntregas.innerHTML = entregas.map(en => `<tr><td>${en.pedido}</td><td>${en.status}</td></tr>`).join("");
+      relEntregas.innerText = entregas.length;
+    });
+  </script>
+</body>
+</html>
